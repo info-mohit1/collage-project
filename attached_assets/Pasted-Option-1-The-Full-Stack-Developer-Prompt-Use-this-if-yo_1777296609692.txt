@@ -1,0 +1,38 @@
+Option 1: The "Full-Stack Developer" Prompt
+Use this if you are asking an AI (like Gemini, ChatGPT, or Claude) to write the actual HTML, CSS, and JavaScript code for the system.
+
+Prompt: > "Act as a Full-Stack Web Developer. I need you to build a functional prototype for a Smart Office Management System.
+
+The Dashboard should include:
+
+Employee Management: A table to view, add, and update employee details.
+
+Task Board: A visual tracking system categorized by 'Pending', 'Ongoing', and 'Completed'.
+
+Attendance Portal: A simple 'Clock In/Out' interface with a timestamp log.
+
+Reporting: A section that displays a summary of work progress using simple charts.
+
+Technical Requirements: > * Use HTML5, Tailwind CSS for a professional and modern 'SaaS' look, and Vanilla JavaScript for functionality.
+
+The UI should be clean, using a professional color palette (Deep Blues, Whites, and Slate Greys).
+
+Ensure the layout is responsive for both desktop and tablet.
+
+Include a sidebar for navigation and a top notification bar.
+
+Please provide the complete code in a single file or organized blocks."
+
+Option 2: The "UI/UX Designer" Prompt
+Use this if you are using an image generator (like Midjourney or DALL-E) to visualize what the software should look like.
+
+Prompt: > "A high-fidelity UI/UX dashboard design for a 'Smart Office Management System'. The interface features a clean, minimalist sidebar and a main content area showing a 'Task Progress' kanban board, an 'Employee Directory' with avatars, and a 'Live Attendance' widget. The style is modern 'Enterprise 2.0'—think sleek glassmorphism effects, soft shadows, and a professional color scheme of Royal Blue and Charcoal. 4k resolution, user-friendly layout, web-app interface, trending on Dribbble/Behance."
+
+Key Tips for Your Website
+Since your project focuses on digital transformation, here are a few structural suggestions for the site:
+
+The Landing Page: Highlight the transition from "Manual Excel/Word" to an "Integrated Digital System." This tells a great story of efficiency.
+
+The Progress Tracker: Use a Kanban Board style (like Trello). It’s the most intuitive way to show "Pending, Ongoing, and Completed" tasks.
+
+The Future Scope Section: Create a "Roadmap" visual. Mentioning AI Integration specifically as a future feature will make your project look forward-thinking.

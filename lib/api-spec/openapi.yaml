@@ -1,0 +1,574 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Smart Office Management System API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: employees
+    description: Employee directory and management
+  - name: tasks
+    description: Task board (Kanban) management
+  - name: attendance
+    description: Attendance clock in/out tracking
+  - name: dashboard
+    description: Dashboard summaries and reporting
+  - name: notifications
+    description: Notification feed
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+
+  /employees:
+    get:
+      operationId: listEmployees
+      tags: [employees]
+      summary: List all employees
+      parameters:
+        - in: query
+          name: search
+          required: false
+          schema: { type: string }
+        - in: query
+          name: department
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Employee" }
+    post:
+      operationId: createEmployee
+      tags: [employees]
+      summary: Create an employee
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmployeeInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Employee" }
+
+  /employees/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: integer }
+    get:
+      operationId: getEmployee
+      tags: [employees]
+      summary: Get a single employee
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Employee" }
+    patch:
+      operationId: updateEmployee
+      tags: [employees]
+      summary: Update an employee
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmployeeUpdate" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Employee" }
+    delete:
+      operationId: deleteEmployee
+      tags: [employees]
+      summary: Delete an employee
+      responses:
+        "204":
+          description: Deleted
+
+  /tasks:
+    get:
+      operationId: listTasks
+      tags: [tasks]
+      summary: List all tasks
+      parameters:
+        - in: query
+          name: status
+          required: false
+          schema:
+            type: string
+            enum: [pending, ongoing, completed]
+        - in: query
+          name: assigneeId
+          required: false
+          schema: { type: integer }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Task" }
+    post:
+      operationId: createTask
+      tags: [tasks]
+      summary: Create a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TaskInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Task" }
+
+  /tasks/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: integer }
+    get:
+      operationId: getTask
+      tags: [tasks]
+      summary: Get a single task
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Task" }
+    patch:
+      operationId: updateTask
+      tags: [tasks]
+      summary: Update a task (status, assignment, etc)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TaskUpdate" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Task" }
+    delete:
+      operationId: deleteTask
+      tags: [tasks]
+      summary: Delete a task
+      responses:
+        "204":
+          description: Deleted
+
+  /attendance/entries:
+    get:
+      operationId: listAttendanceEntries
+      tags: [attendance]
+      summary: List recent attendance entries
+      parameters:
+        - in: query
+          name: employeeId
+          required: false
+          schema: { type: integer }
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AttendanceEntry" }
+
+  /attendance/clock-in:
+    post:
+      operationId: clockIn
+      tags: [attendance]
+      summary: Clock an employee in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClockRequest" }
+      responses:
+        "200":
+          description: Clocked in
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AttendanceEntry" }
+
+  /attendance/clock-out:
+    post:
+      operationId: clockOut
+      tags: [attendance]
+      summary: Clock an employee out
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClockRequest" }
+      responses:
+        "200":
+          description: Clocked out
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AttendanceEntry" }
+
+  /attendance/active:
+    get:
+      operationId: listActiveAttendance
+      tags: [attendance]
+      summary: List employees currently clocked in
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AttendanceEntry" }
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: High-level dashboard counts
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DashboardSummary" }
+
+  /dashboard/task-status:
+    get:
+      operationId: getTaskStatusBreakdown
+      tags: [dashboard]
+      summary: Count of tasks per status
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TaskStatusCount" }
+
+  /dashboard/department-load:
+    get:
+      operationId: getDepartmentLoad
+      tags: [dashboard]
+      summary: Tasks grouped by department
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/DepartmentLoad" }
+
+  /dashboard/attendance-trend:
+    get:
+      operationId: getAttendanceTrend
+      tags: [dashboard]
+      summary: Daily clock-in counts for the last 7 days
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AttendanceTrendPoint" }
+
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Recent activity feed across the office
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ActivityEntry" }
+
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: Notification feed
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Notification" }
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string }
+
+    Employee:
+      type: object
+      required: [id, name, email, role, department, status, joinedAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        role: { type: string }
+        department: { type: string }
+        status:
+          type: string
+          enum: [active, on_leave, inactive]
+        phone:
+          type: string
+          nullable: true
+        joinedAt:
+          type: string
+          format: date-time
+
+    EmployeeInput:
+      type: object
+      required: [name, email, role, department]
+      properties:
+        name: { type: string }
+        email: { type: string }
+        role: { type: string }
+        department: { type: string }
+        phone:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [active, on_leave, inactive]
+          default: active
+
+    EmployeeUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        email: { type: string }
+        role: { type: string }
+        department: { type: string }
+        phone:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [active, on_leave, inactive]
+
+    Task:
+      type: object
+      required: [id, title, status, priority, createdAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [pending, ongoing, completed]
+        priority:
+          type: string
+          enum: [low, medium, high]
+        assigneeId:
+          type: integer
+          nullable: true
+        dueDate:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    TaskInput:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string }
+        description:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [pending, ongoing, completed]
+          default: pending
+        priority:
+          type: string
+          enum: [low, medium, high]
+          default: medium
+        assigneeId:
+          type: integer
+          nullable: true
+        dueDate:
+          type: string
+          format: date-time
+          nullable: true
+
+    TaskUpdate:
+      type: object
+      properties:
+        title: { type: string }
+        description:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [pending, ongoing, completed]
+        priority:
+          type: string
+          enum: [low, medium, high]
+        assigneeId:
+          type: integer
+          nullable: true
+        dueDate:
+          type: string
+          format: date-time
+          nullable: true
+
+    AttendanceEntry:
+      type: object
+      required: [id, employeeId, clockIn]
+      properties:
+        id: { type: integer }
+        employeeId: { type: integer }
+        employeeName:
+          type: string
+          nullable: true
+        clockIn:
+          type: string
+          format: date-time
+        clockOut:
+          type: string
+          format: date-time
+          nullable: true
+        durationMinutes:
+          type: integer
+          nullable: true
+
+    DashboardSummary:
+      type: object
+      required:
+        - totalEmployees
+        - activeEmployees
+        - tasksPending
+        - tasksOngoing
+        - tasksCompleted
+        - clockedInNow
+      properties:
+        totalEmployees: { type: integer }
+        activeEmployees: { type: integer }
+        tasksPending: { type: integer }
+        tasksOngoing: { type: integer }
+        tasksCompleted: { type: integer }
+        clockedInNow: { type: integer }
+
+    TaskStatusCount:
+      type: object
+      required: [status, count]
+      properties:
+        status:
+          type: string
+          enum: [pending, ongoing, completed]
+        count: { type: integer }
+
+    DepartmentLoad:
+      type: object
+      required: [department, pending, ongoing, completed]
+      properties:
+        department: { type: string }
+        pending: { type: integer }
+        ongoing: { type: integer }
+        completed: { type: integer }
+
+    AttendanceTrendPoint:
+      type: object
+      required: [date, clockIns]
+      properties:
+        date:
+          type: string
+        clockIns: { type: integer }
+
+    ActivityEntry:
+      type: object
+      required: [id, kind, message, occurredAt]
+      properties:
+        id: { type: string }
+        kind:
+          type: string
+          enum: [task_created, task_completed, employee_joined, clock_in, clock_out]
+        message: { type: string }
+        actor:
+          type: string
+          nullable: true
+        occurredAt:
+          type: string
+          format: date-time
+
+    ClockRequest:
+      type: object
+      required: [employeeId]
+      properties:
+        employeeId: { type: integer }
+
+    Notification:
+      type: object
+      required: [id, title, body, createdAt, read]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        body: { type: string }
+        kind:
+          type: string
+          enum: [info, success, warning]
+          default: info
+        read: { type: boolean }
+        createdAt:
+          type: string
+          format: date-time
